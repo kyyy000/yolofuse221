@@ -84,6 +84,8 @@ from .conv import (
     DSConv
 )
 from .head import OBB, Classify, Detect, Pose, RTDETRDecoder, Segment, WorldDetect, v10Detect
+from .hsfpn import HFP_Hybrid, SDP_Refined
+from .simple import SimpleFuse_Test, SimpleFuse_HF, FFT_SimpleFuse
 from .transformer import (
     AIFI,
     MLP,
@@ -177,5 +179,10 @@ __all__ = (
     "DownsampleConv",
     "HyperACE",
     "FullPAD_Tunnel",
-    "DSConv"
+    "DSConv",
+    "HFP_Hybrid",
+    "SDP_Refined",
+    "SimpleFuse_Test",
+    "SimpleFuse_HF",
+    "FFT_SimpleFuse"
 )

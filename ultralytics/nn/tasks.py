@@ -73,6 +73,11 @@ from ultralytics.nn.modules import (
     HyperACE,
     FullPAD_Tunnel,
     DSConv,
+    HFP_Hybrid,
+    SDP_Refined,
+    SimpleFuse_Test,
+    SimpleFuse_HF,
+    FFT_SimpleFuse,
 )
 from ultralytics.nn.modules.layers.CGAFusion import CGAFusion
 from ultralytics.nn.modules.layers.BiFocus import C2f_BiFocus
@@ -1016,7 +1021,9 @@ def parse_model(d, ch, verbose=True):  # model_dict, input_channels(3)
             C2fCIB,
             A2C2f,
             DSC3k2,
-            DSConv
+            DSConv,
+            HFP_Hybrid,
+            SDP_Refined,
         }
     )
     repeat_modules = frozenset(  # modules with 'repeat' arguments
@@ -1052,6 +1059,38 @@ def parse_model(d, ch, verbose=True):  # model_dict, input_channels(3)
                 with contextlib.suppress(ValueError):
                     args[j] = locals()[a] if a in locals() else ast.literal_eval(a)
         n = n_ = max(round(n * depth), 1) if n > 1 else n  # depth gain
+
+        # 特殊处理 SimpleFuse 类融合模块
+        if m in {SimpleFuse_Test, SimpleFuse_HF, FFT_SimpleFuse}:
+            # f 应该是一个list，表示多个输入分支
+            # args: channels, out_channels=None, mode='implicit', lambda_w=0.5 或 FFT_SimpleFuse(channels, out_channels=None)
+            channels = ch[f[0]] if isinstance(f, (list, tuple)) else ch[f]
+            out_channels = args[0] if len(args) > 0 else None
+            mode = args[1] if len(args) > 1 else 'implicit'
+            lambda_w = args[2] if len(args) > 2 else 0.5
+            if m is FFT_SimpleFuse:
+                m_ = m(channels, out_channels)
+            else:
+                m_ = m(channels, out_channels, mode, lambda_w)
+            t = str(m)[8:-2].replace("__main__.", "")
+            m_.np = sum(x.numel() for x in m_.parameters())
+            m_.i, m_.f, m_.type = i, f, t
+            if verbose:
+                if m is FFT_SimpleFuse:
+                    LOGGER.info(
+                        f"{i:>3}{str(f):>20}{n_:>3}{m_.np:10.0f}  {t:<45}{str([channels, out_channels]):<30}"
+                    )
+                else:
+                    LOGGER.info(
+                        f"{i:>3}{str(f):>20}{n_:>3}{m_.np:10.0f}  {t:<45}{str([channels, out_channels, mode, lambda_w]):<30}"
+                    )
+            save.extend(x % i for x in ([f] if isinstance(f, int) else f) if x != -1)
+            layers.append(m_)
+            if i == 0:
+                ch = []
+            ch.append(out_channels or channels)
+            continue
+
         if m in base_modules:
             c1, c2 = ch[f], args[0]
             if c2 != nc:  # if c2 not equal to number of classes (i.e. for Classify() output)

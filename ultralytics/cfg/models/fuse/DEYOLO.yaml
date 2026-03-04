@@ -4,10 +4,10 @@ ch: 6
 scales: # model compound scaling constants
   # [depth, width, max_channels]
   n: [0.33, 0.25, 1024]
-  s: [0.33, 0.50, 1024]
-  m: [0.67, 0.75, 768]
-  l: [1.00, 1.00, 512]
-  x: [1.00, 1.25, 512]
+  # s: [0.33, 0.50, 1024]
+  # m: [0.67, 0.75, 768]
+  # l: [1.00, 1.00, 512]
+  # x: [1.00, 1.25, 512]
 
 # DEYOLO backbone
 backbone:
@@ -60,4 +60,5 @@ head:
   - [[-1, 25], 1, Concat, [1]] # cat head P5
   - [-1, 3, C2f, [1024]] # 37 (P5/32-large)
 
-  - [[31, 34, 37], 1, Detect, [nc]] # Detect(P3, P4, P5)
+  - [[31, 34, 37], 1, OBB, [nc, 1]] # OBB(P3, P4, P5)
+  # - [[31, 34, 37], 1, Detect, [nc]] # Detect(P3, P4, P5)

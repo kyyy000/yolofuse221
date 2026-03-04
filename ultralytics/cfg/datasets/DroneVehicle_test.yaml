@@ -1,0 +1,16 @@
+path: /home/b311/data1/26-yankaiyue/pro/datasets/DroneVehicle
+       # 数据集根目录
+train: images/train        # RGB 训练图
+val:   images/test         # RGB 验证图
+test:                      # (可选) RGB 测试图
+
+nc: 5
+names:
+  0: car
+  1: truck
+  2: bus
+  3: van
+  4: freight_car
+
+
+

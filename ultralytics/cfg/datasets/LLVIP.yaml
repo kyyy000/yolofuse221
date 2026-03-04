@@ -1,6 +1,6 @@
-path: LLVIP                # 数据集根目录
+path: /home/b311/data1/26-yankaiyue/pro/datasets/LLVIP           # 数据集根目录
 train: images/train        # RGB 训练图
-val:   images/test         # RGB 验证图
+val:   images/val         # RGB 验证图
 test:                      # (可选) RGB 测试图
 names:
   0: person
@@ -14,3 +14,5 @@ names:
 #     ├── train/xxx.jpg
 #     ├── val/xxx.jpg
 #     └── test/xxx.jpg
+
+

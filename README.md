@@ -146,4 +146,23 @@ python train_dual.py
 
 # 推理验证
 python infer_dual.py
-```
+
+git remote add origin https://github.com/kyyy000/yolofuse221.git
+git branch -M main
+git add .
+git commit -m "Initial commit"
+
+# Ultralytics YOLO 🚀, AGPL-3.0 license
+# LLVIP dataset configuration
+
+# Dataset root dir
+path: /home/b311/data1/26-yankaiyue/pro/DEYOLO-main/datasets/LLVIPYOLO
+
+train: images/rgb_train
+train2: images/red_train
+
+val: images/rgb_val
+val2: images/red_val
+nc: 1  # number of classes
+names:
+  0: person

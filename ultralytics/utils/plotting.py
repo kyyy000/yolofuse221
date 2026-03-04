@@ -1068,10 +1068,13 @@ def plot_images(
         images *= 255  # de-normalise (optional)
 
     # Build Image
-    mosaic = np.full((int(ns * h), int(ns * w), 3), 255, dtype=np.uint8)  # init
-    for i in range(bs):
-        x, y = int(w * (i // ns)), int(h * (i % ns))  # block origin
-        mosaic[y : y + h, x : x + w, :] = images[i].transpose(1, 2, 0)
+        mosaic = np.full((int(ns * h), int(ns * w), 3), 255, dtype=np.uint8)  # init
+        for i in range(bs):
+            x, y = int(w * (i // ns)), int(h * (i % ns))  # block origin
+            img = images[i]
+            if img.shape[0] > 3:
+                img = img[:3]  # 只取前三通道用于可视化
+            mosaic[y : y + h, x : x + w, :] = img.transpose(1, 2, 0)
 
     # Resize (optional)
     scale = max_size / ns / max(h, w)
